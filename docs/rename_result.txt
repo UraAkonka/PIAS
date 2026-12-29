@@ -1,0 +1,13 @@
+всего комплектующих: 1021
+требуют переименования: 1000
+переименовано: 1000, ошибок: 0
+  CAS-0646: DeepCool CC360
+  CAS-0706: DeepCool CC360 (Gen 2)
+  CAS-0642: DeepCool CC560
+  CAS-0702: DeepCool CC560 (Gen 2)
+  CAS-0674: DeepCool CG540
+  CAS-0734: DeepCool CG540 (Gen 2)
+  CAS-0670: DeepCool CH370
+  CAS-0730: DeepCool CH370 (Gen 2)
+
+ИТОГО: OK — переименовано 1000 из 1000

@@ -1,0 +1,367 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: catalog
+  namespace: ias-pc
+spec:
+  selector: { app: catalog }
+  ports: [{ name: http, port: 8000, targetPort: 8000 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: catalog
+  namespace: ias-pc
+  labels: { app: catalog, tier: backend }
+spec:
+  replicas: 2
+  strategy: { type: RollingUpdate, rollingUpdate: { maxUnavailable: 0, maxSurge: 1 } }
+  selector: { matchLabels: { app: catalog } }
+  template:
+    metadata:
+      labels: { app: catalog, tier: backend }
+    spec:
+      containers:
+        - name: catalog
+          image: ias-catalog:latest
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef: { name: ias-config }
+          env:
+            - { name: SERVICE_NAME, value: catalog }
+            - name: DATABASE_URL
+              value: "postgresql+psycopg://ias_catalog:ias-pg@postgres:5432/catalog"
+          ports: [{ containerPort: 8000, name: http }]
+          readinessProbe:
+            httpGet: { path: /readyz, port: 8000 }
+            initialDelaySeconds: 15
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /healthz, port: 8000 }
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 512Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: inventory
+  namespace: ias-pc
+spec:
+  selector: { app: inventory }
+  ports: [{ name: http, port: 8000, targetPort: 8000 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: inventory
+  namespace: ias-pc
+  labels: { app: inventory, tier: backend }
+spec:
+  replicas: 2
+  strategy: { type: RollingUpdate, rollingUpdate: { maxUnavailable: 0, maxSurge: 1 } }
+  selector: { matchLabels: { app: inventory } }
+  template:
+    metadata:
+      labels: { app: inventory, tier: backend }
+    spec:
+      containers:
+        - name: inventory
+          image: ias-inventory:latest
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef: { name: ias-config }
+          env:
+            - { name: SERVICE_NAME, value: inventory }
+            - name: DATABASE_URL
+              value: "postgresql+psycopg://ias_inventory:ias-pg@postgres:5432/inventory"
+          ports: [{ containerPort: 8000, name: http }]
+          readinessProbe:
+            httpGet: { path: /readyz, port: 8000 }
+            initialDelaySeconds: 15
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /healthz, port: 8000 }
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 512Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: customers
+  namespace: ias-pc
+spec:
+  selector: { app: customers }
+  ports: [{ name: http, port: 8000, targetPort: 8000 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: customers
+  namespace: ias-pc
+  labels: { app: customers, tier: backend }
+spec:
+  replicas: 2
+  strategy: { type: RollingUpdate, rollingUpdate: { maxUnavailable: 0, maxSurge: 1 } }
+  selector: { matchLabels: { app: customers } }
+  template:
+    metadata:
+      labels: { app: customers, tier: backend }
+    spec:
+      containers:
+        - name: customers
+          image: ias-customers:latest
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef: { name: ias-config }
+          env:
+            - { name: SERVICE_NAME, value: customers }
+            - name: DATABASE_URL
+              value: "postgresql+psycopg://ias_customers:ias-pg@postgres:5432/customers"
+          ports: [{ containerPort: 8000, name: http }]
+          readinessProbe:
+            httpGet: { path: /readyz, port: 8000 }
+            initialDelaySeconds: 15
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /healthz, port: 8000 }
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 512Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: configurator
+  namespace: ias-pc
+spec:
+  selector: { app: configurator }
+  ports: [{ name: http, port: 8000, targetPort: 8000 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: configurator
+  namespace: ias-pc
+  labels: { app: configurator, tier: backend }
+spec:
+  replicas: 2
+  strategy: { type: RollingUpdate, rollingUpdate: { maxUnavailable: 0, maxSurge: 1 } }
+  selector: { matchLabels: { app: configurator } }
+  template:
+    metadata:
+      labels: { app: configurator, tier: backend }
+    spec:
+      containers:
+        - name: configurator
+          image: ias-configurator:latest
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef: { name: ias-config }
+          env:
+            - { name: SERVICE_NAME, value: configurator }
+            - name: DATABASE_URL
+              value: "postgresql+psycopg://ias_configurator:ias-pg@postgres:5432/configurator"
+          ports: [{ containerPort: 8000, name: http }]
+          readinessProbe:
+            httpGet: { path: /readyz, port: 8000 }
+            initialDelaySeconds: 15
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /healthz, port: 8000 }
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 512Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: orders
+  namespace: ias-pc
+spec:
+  selector: { app: orders }
+  ports: [{ name: http, port: 8000, targetPort: 8000 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orders
+  namespace: ias-pc
+  labels: { app: orders, tier: backend }
+spec:
+  replicas: 2
+  strategy: { type: RollingUpdate, rollingUpdate: { maxUnavailable: 0, maxSurge: 1 } }
+  selector: { matchLabels: { app: orders } }
+  template:
+    metadata:
+      labels: { app: orders, tier: backend }
+    spec:
+      containers:
+        - name: orders
+          image: ias-orders:latest
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef: { name: ias-config }
+          env:
+            - { name: SERVICE_NAME, value: orders }
+            - name: DATABASE_URL
+              value: "postgresql+psycopg://ias_orders:ias-pg@postgres:5432/orders"
+          ports: [{ containerPort: 8000, name: http }]
+          readinessProbe:
+            httpGet: { path: /readyz, port: 8000 }
+            initialDelaySeconds: 15
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /healthz, port: 8000 }
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 512Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: assembly
+  namespace: ias-pc
+spec:
+  selector: { app: assembly }
+  ports: [{ name: http, port: 8000, targetPort: 8000 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: assembly
+  namespace: ias-pc
+  labels: { app: assembly, tier: backend }
+spec:
+  replicas: 2
+  strategy: { type: RollingUpdate, rollingUpdate: { maxUnavailable: 0, maxSurge: 1 } }
+  selector: { matchLabels: { app: assembly } }
+  template:
+    metadata:
+      labels: { app: assembly, tier: backend }
+    spec:
+      containers:
+        - name: assembly
+          image: ias-assembly:latest
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef: { name: ias-config }
+          env:
+            - { name: SERVICE_NAME, value: assembly }
+            - name: DATABASE_URL
+              value: "postgresql+psycopg://ias_assembly:ias-pg@postgres:5432/assembly"
+          ports: [{ containerPort: 8000, name: http }]
+          readinessProbe:
+            httpGet: { path: /readyz, port: 8000 }
+            initialDelaySeconds: 15
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /healthz, port: 8000 }
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 512Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: analytics
+  namespace: ias-pc
+spec:
+  selector: { app: analytics }
+  ports: [{ name: http, port: 8000, targetPort: 8000 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: analytics
+  namespace: ias-pc
+  labels: { app: analytics, tier: backend }
+spec:
+  replicas: 2
+  strategy: { type: RollingUpdate, rollingUpdate: { maxUnavailable: 0, maxSurge: 1 } }
+  selector: { matchLabels: { app: analytics } }
+  template:
+    metadata:
+      labels: { app: analytics, tier: backend }
+    spec:
+      containers:
+        - name: analytics
+          image: ias-analytics:latest
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef: { name: ias-config }
+          env:
+            - { name: SERVICE_NAME, value: analytics }
+            - name: DATABASE_URL
+              value: "postgresql+psycopg://ias_analytics:ias-pg@postgres:5432/analytics"
+          ports: [{ containerPort: 8000, name: http }]
+          readinessProbe:
+            httpGet: { path: /readyz, port: 8000 }
+            initialDelaySeconds: 15
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /healthz, port: 8000 }
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 512Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: audit
+  namespace: ias-pc
+spec:
+  selector: { app: audit }
+  ports: [{ name: http, port: 8000, targetPort: 8000 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: audit
+  namespace: ias-pc
+  labels: { app: audit, tier: backend }
+spec:
+  replicas: 2
+  strategy: { type: RollingUpdate, rollingUpdate: { maxUnavailable: 0, maxSurge: 1 } }
+  selector: { matchLabels: { app: audit } }
+  template:
+    metadata:
+      labels: { app: audit, tier: backend }
+    spec:
+      containers:
+        - name: audit
+          image: ias-audit:latest
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef: { name: ias-config }
+          env:
+            - { name: SERVICE_NAME, value: audit }
+            - name: DATABASE_URL
+              value: "postgresql+psycopg://ias_audit:ias-pg@postgres:5432/audit"
+          ports: [{ containerPort: 8000, name: http }]
+          readinessProbe:
+            httpGet: { path: /readyz, port: 8000 }
+            initialDelaySeconds: 15
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /healthz, port: 8000 }
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 512Mi }

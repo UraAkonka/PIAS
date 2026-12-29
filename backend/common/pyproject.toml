@@ -1,0 +1,42 @@
+﻿[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ias-common"
+version = "1.0.0"
+description = "Shared runtime for the PC assembly IAS microservices (ADR-001..008)"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.115,<1",
+  "uvicorn[standard]>=0.30,<1",
+  "sqlalchemy[asyncio]>=2.0,<3",
+  "alembic>=1.13,<2",
+  "psycopg[binary]>=3.2,<4",
+  "pydantic>=2.7,<3",
+  "pydantic-settings>=2.3,<3",
+  "httpx>=0.27,<1",
+  "python-jose[cryptography]>=3.3,<4",
+  "aio-pika>=9.4,<10",
+  "prometheus-client>=0.20,<1",
+  "PyJWT>=2.8,<3",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.2,<9",
+  "pytest-asyncio>=0.23,<1",
+  "anyio>=4.4,<5",
+  "aiosqlite>=0.20,<1",
+  "ruff>=0.6,<1",
+]
+
+[tool.setuptools.packages.find]
+include = ["ias_common*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning"]
+

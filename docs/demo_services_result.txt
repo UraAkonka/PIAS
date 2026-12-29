@@ -1,0 +1,21 @@
+[OK] catalog: health/ready/metrics — /healthz=200 /readyz=200 /metrics=200
+[OK] inventory: health/ready/metrics — /healthz=200 /readyz=200 /metrics=200
+[OK] customers: health/ready/metrics — /healthz=200 /readyz=200 /metrics=200
+[OK] configurator: health/ready/metrics — /healthz=200 /readyz=200 /metrics=200
+[OK] orders: health/ready/metrics — /healthz=200 /readyz=200 /metrics=200
+[OK] assembly: health/ready/metrics — /healthz=200 /readyz=200 /metrics=200
+[OK] analytics: health/ready/metrics — /healthz=200 /readyz=200 /metrics=200
+[OK] audit: health/ready/metrics — /healthz=200 /readyz=200 /metrics=200
+[OK] без заголовков (демо: client) /api/v1/orders -> 200 — получено 200
+[OK] client /api/v1/orders -> 200 (свои) — получено 200
+[OK] client /api/v1/reports/kpi -> 403 — получено 403
+[OK] engineer /api/v1/components (POST) -> 403 — получено 403
+[OK] manager /api/v1/reports/kpi -> 200 — получено 200
+[OK] manager /api/v1/audit -> 403 — получено 403
+[OK] director(management) /api/v1/audit -> 200 — получено 200
+[OK] /internal/* закрыт шлюзом (404) — получено 404
+[OK] POST /requests -> 201 и запись в outbox — status=201, outbox: 50 -> 52
+[OK] outbox вырос (событие RequestCreated) — 50 -> 52
+[OK] GraphQL /api/v1/graphql -> KPI — {'kpi': {'conversionPercent': 16.666666666666664, 'averageOrderValue': 7950000.0, 'grossMarginPercent': 99.89937106918238}}
+
+ИТОГО: 19 OK, 0 FAIL

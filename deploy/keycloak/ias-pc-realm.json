@@ -1,0 +1,104 @@
+{
+  "realm": "ias-pc",
+  "enabled": true,
+  "displayName": "ИАС сборки ПК",
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": true,
+  "editUsernameAllowed": false,
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 28800,
+  "roles": {
+    "realm": [
+      { "name": "client", "description": "Клиент: свои заявки и заказы" },
+      { "name": "manager", "description": "Менеджер продаж: заявки, конфигурации, заказы, сделки" },
+      { "name": "supply", "description": "Снабжение: каталог, поставки, склад" },
+      { "name": "engineer", "description": "Инженер-сборщик: задания, тесты, статус сборки" },
+      { "name": "management", "description": "Руководство / маркетинг: агрегированные отчёты" },
+      { "name": "admin", "description": "Администратор ИАС" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "ias-pc",
+      "name": "ИАС сборки ПК (SPA)",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "fullScopeAllowed": true,
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "+"
+      },
+      "redirectUris": [
+        "http://localhost:8088/*",
+        "http://localhost/*",
+        "http://localhost:5173/*",
+        "https://localhost/*",
+        "https://localhost:443/*"
+      ],
+      "webOrigins": ["+"]
+    },
+    {
+      "clientId": "ias-pc-api",
+      "name": "ИАС сборки ПК (service account)",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "secret": "ias-pc-api-secret",
+      "attributes": {}
+    }
+  ],
+  "users": [
+    {
+      "username": "client1", "enabled": true, "email": "client1@example.test",
+      "emailVerified": true, "firstName": "Клиент", "lastName": "Один",
+      "credentials": [{ "type": "password", "value": "client1", "temporary": false }],
+      "realmRoles": ["client"]
+    },
+    {
+      "username": "client2", "enabled": true, "email": "client2@example.test",
+      "emailVerified": true, "firstName": "Клиент", "lastName": "Два",
+      "credentials": [{ "type": "password", "value": "client2", "temporary": false }],
+      "realmRoles": ["client"]
+    },
+    {
+      "username": "manager", "enabled": true, "email": "manager@example.test",
+      "emailVerified": true, "firstName": "Менеджер", "lastName": "Продаж",
+      "credentials": [{ "type": "password", "value": "manager", "temporary": false }],
+      "realmRoles": ["manager"]
+    },
+    {
+      "username": "supply", "enabled": true, "email": "supply@example.test",
+      "emailVerified": true, "firstName": "Снабжение", "lastName": "Склад",
+      "credentials": [{ "type": "password", "value": "supply", "temporary": false }],
+      "realmRoles": ["supply"]
+    },
+    {
+      "username": "engineer", "enabled": true, "email": "engineer@example.test",
+      "emailVerified": true, "firstName": "Инженер", "lastName": "Сборщик",
+      "credentials": [{ "type": "password", "value": "engineer", "temporary": false }],
+      "realmRoles": ["engineer"]
+    },
+    {
+      "username": "director", "enabled": true, "email": "director@example.test",
+      "emailVerified": true, "firstName": "Руководитель", "lastName": "Компании",
+      "credentials": [{ "type": "password", "value": "director", "temporary": false }],
+      "realmRoles": ["management"]
+    },
+    {
+      "username": "admin", "enabled": true, "email": "admin@example.test",
+      "emailVerified": true, "firstName": "Администратор", "lastName": "ИАС",
+      "credentials": [{ "type": "password", "value": "admin", "temporary": false }],
+      "realmRoles": ["admin"]
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.log
+
+# Frontend
+node_modules/
+frontend/dist/
+.vite/
+
+# Runtime / локальные данные стенда
+tools/runtime/
+tools/logs/
+*.exe
+*.dll
+*.pyd
+pgdata*/
+rmq/
+*.pid
+
+# Секреты и локальные env
+.env
+.env.local
+*.pem
+*.key
+
+# OS / редакторы
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Архивы рантайма (клюк/постгрес/wsl) — не в git
+tools/bin/
+tools/dl/
+*.zip
+*.msi
+*.tar
+*.gz

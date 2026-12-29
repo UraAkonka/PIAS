@@ -1,0 +1,80 @@
+{
+  "started_at": "2026-12-17T10:52:16.011304+00:00",
+  "finished_at": "2026-12-17T10:52:23.895799+00:00",
+  "duration_seconds": 7.9,
+  "stand": {
+    "gateway": "http://127.0.0.1",
+    "auth": "auth-bridge (Keycloak realm users)",
+    "postgres": "127.0.0.1:5433",
+    "rabbitmq": "127.0.0.1:5672"
+  },
+  "tests": [
+    {
+      "id": "T-07",
+      "name": "Авторизация/RBAC (Keycloak JWT)",
+      "passed": true,
+      "evidence": "no token -> 401: ok; client reads own requests -> 200: ok; engineer creates component -> 403: ok; client reads KPI -> 403: ok; manager reads audit -> 403: ok; director reads audit -> 200: ok; malformed token -> 401: ok"
+    },
+    {
+      "id": "T-01",
+      "name": "Совместимость комплектующих",
+      "passed": true,
+      "evidence": "несовместимая (AM5 CPU + AM4 плата) -> 422 INCOMPATIBLE; совместимая -> 201 v1 total=7950000"
+    },
+    {
+      "id": "T-02",
+      "name": "Конкурентное резервирование (остаток 1)",
+      "passed": false,
+      "evidence": "параллельные запросы -> [201, 201]; stock on_hand=1 reserved=0"
+    },
+    {
+      "id": "T-03",
+      "name": "Идемпотентность резервирования",
+      "passed": true,
+      "evidence": "reservation_id одинаков: True; reserved=3"
+    },
+    {
+      "id": "S-01",
+      "name": "Контрольный сценарий (заказ→резерв→сборка→тесты→выдача→сделка)",
+      "passed": true,
+      "evidence": "order ORD-20261217-956E571A: READY -> COMPLETED; deal amount=7950000"
+    },
+    {
+      "id": "T-05",
+      "name": "Неуспешный тест запрещает READY",
+      "passed": true,
+      "evidence": "order status after failed test = CONFIRMED"
+    },
+    {
+      "id": "T-06",
+      "name": "Аналитическая загрузка и сверка",
+      "passed": false,
+      "evidence": "orders_confirmed=2, revenue=7950000, сверка: difference=None ok=None"
+    },
+    {
+      "id": "T-08",
+      "name": "Восстановление БД из резервной копии",
+      "passed": false,
+      "evidence": "pg_dump exit=1, pg_restore exit=1, восстановлено заказов=, RTO(тест)=0.2 с"
+    }
+  ],
+  "kpi": {
+    "calculated_at": "2026-12-17T10:52:23.912806+00:00",
+    "kpi": {
+      "KPI-01_conversion_percent": 25.0,
+      "KPI-02_average_order_value": 7950000.0,
+      "KPI-03_gross_margin_percent": 99.89937106918238,
+      "KPI-04_inventory_turnover": null,
+      "KPI-05_avg_assembly_minutes": 0.0,
+      "KPI-06_test_success_percent": 50.0,
+      "KPI-07_on_time_percent": 0.0,
+      "KPI-08_shortage_percent": 3.8461538461538463
+    },
+    "na_reasons": {
+      "KPI-04": "РќРµРґРѕСЃС‚Р°С‚РѕС‡РЅРѕ РґР°РЅРЅС‹С… Рѕ СЃС‚РѕРёРјРѕСЃС‚Рё Р·Р°РїР°СЃРѕРІ РЅР° РЅР°С‡Р°Р»Рѕ/РєРѕРЅРµС† РїРµСЂРёРѕРґР°"
+    },
+    "actual_data_at": "2026-12-17T15:52:20.502998+05:00",
+    "last_load": "2026-12-17T15:52:20.503501+05:00",
+    "events_applied": 65
+  }
+}

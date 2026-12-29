@@ -1,0 +1,12 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ias-assembly"
+version = "1.0.0"
+requires-python = ">=3.11"
+dependencies = ["ias-common", "fastapi", "sqlalchemy", "pydantic", "psycopg[binary]", "alembic"]
+
+[tool.setuptools.packages.find]
+include = ["assembly*"]

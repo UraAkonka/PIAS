@@ -1,0 +1,232 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ias-pc
+  labels:
+    app.kubernetes.io/part-of: ias-pc
+---
+# Non-secret configuration shared by every service (ConfigMap/Secret split, ADR-005)
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ias-config
+  namespace: ias-pc
+data:
+  AUTH_DISABLED: "false"
+  KEYCLOAK_ISSUER: "http://keycloak:8080/realms/ias-pc"
+  KEYCLOAK_JWKS_URL: "http://keycloak:8080/realms/ias-pc/protocol/openid-connect/certs"
+  KEYCLOAK_AUDIENCE: "ias-pc"
+  RABBITMQ_URL: "amqp://ias:ias-rabbit@rabbitmq:5672/%2F"
+  RABBITMQ_EXCHANGE: "ias.events"
+  RABBITMQ_DLX: "ias.dlx"
+  ENABLE_OUTBOX_RELAY: "true"
+  ENABLE_CONSUMERS: "true"
+  SEED_DEMO_DATA: "true"
+  CATALOG_URL: "http://catalog:8000"
+  INVENTORY_URL: "http://inventory:8000"
+  CUSTOMERS_URL: "http://customers:8000"
+  CONFIGURATOR_URL: "http://configurator:8000"
+  ORDERS_URL: "http://orders:8000"
+  ASSEMBLY_URL: "http://assembly:8000"
+  ANALYTICS_URL: "http://analytics:8000"
+  AUDIT_URL: "http://audit:8000"
+  LOG_LEVEL: "INFO"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: ias-secrets
+  namespace: ias-pc
+type: Opaque
+stringData:
+  POSTGRES_PASSWORD: "ias-pg"
+  RABBITMQ_PASSWORD: "ias-rabbit"
+  INTERNAL_TOKEN: "change-me-internal-token"
+  KEYCLOAK_ADMIN_USERNAME: "admin"
+  KEYCLOAK_ADMIN_PASSWORD: "admin"
+---
+# Service DNS names are plain names inside the namespace; compose profile uses the same names.
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  namespace: ias-pc
+spec:
+  clusterIP: None
+  selector: { app: postgres }
+  ports: [{ name: pg, port: 5432, targetPort: 5432 }]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres
+  namespace: ias-pc
+spec:
+  serviceName: postgres
+  replicas: 1
+  selector: { matchLabels: { app: postgres } }
+  template:
+    metadata:
+      labels: { app: postgres }
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          env:
+            - { name: POSTGRES_USER, value: ias }
+            - name: POSTGRES_PASSWORD
+              valueFrom: { secretKeyRef: { name: ias-secrets, key: POSTGRES_PASSWORD } }
+            - { name: POSTGRES_DB, value: postgres }
+            - { name: PGDATA, value: /var/lib/postgresql/data/pgdata }
+          ports: [{ containerPort: 5432, name: pg }]
+          volumeMounts:
+            - { name: pgdata, mountPath: /var/lib/postgresql/data }
+            - { name: initdb, mountPath: /docker-entrypoint-initdb.d, readOnly: true }
+          readinessProbe:
+            exec: { command: ["pg_isready", "-U", "ias", "-d", "postgres"] }
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            exec: { command: ["pg_isready", "-U", "ias", "-d", "postgres"] }
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          resources:
+            requests: { cpu: 200m, memory: 512Mi }
+            limits: { cpu: "1", memory: 1Gi }
+      volumes:
+        - name: initdb
+          configMap: { name: postgres-initdb }
+  volumeClaimTemplates:
+    - metadata: { name: pgdata }
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources: { requests: { storage: 5Gi } }
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-initdb
+  namespace: ias-pc
+data:
+  init-db.sql: |
+    CREATE ROLE ias_catalog   LOGIN PASSWORD 'ias-pg';
+    CREATE ROLE ias_inventory LOGIN PASSWORD 'ias-pg';
+    CREATE ROLE ias_customers LOGIN PASSWORD 'ias-pg';
+    CREATE ROLE ias_configurator LOGIN PASSWORD 'ias-pg';
+    CREATE ROLE ias_orders    LOGIN PASSWORD 'ias-pg';
+    CREATE ROLE ias_assembly  LOGIN PASSWORD 'ias-pg';
+    CREATE ROLE ias_analytics LOGIN PASSWORD 'ias-pg';
+    CREATE ROLE ias_audit     LOGIN PASSWORD 'ias-pg';
+    CREATE DATABASE catalog      OWNER ias_catalog;
+    CREATE DATABASE inventory    OWNER ias_inventory;
+    CREATE DATABASE customers    OWNER ias_customers;
+    CREATE DATABASE configurator OWNER ias_configurator;
+    CREATE DATABASE orders       OWNER ias_orders;
+    CREATE DATABASE assembly     OWNER ias_assembly;
+    CREATE DATABASE analytics    OWNER ias_analytics;
+    CREATE DATABASE audit        OWNER ias_audit;
+    REVOKE CREATE ON SCHEMA public FROM PUBLIC;
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: rabbitmq
+  namespace: ias-pc
+spec:
+  selector: { app: rabbitmq }
+  ports:
+    - { name: amqp, port: 5672, targetPort: 5672 }
+    - { name: http, port: 15672, targetPort: 15672 }
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: rabbitmq
+  namespace: ias-pc
+spec:
+  serviceName: rabbitmq
+  replicas: 1
+  selector: { matchLabels: { app: rabbitmq } }
+  template:
+    metadata:
+      labels: { app: rabbitmq }
+    spec:
+      containers:
+        - name: rabbitmq
+          image: rabbitmq:3.13-management-alpine
+          env:
+            - { name: RABBITMQ_DEFAULT_USER, value: ias }
+            - name: RABBITMQ_DEFAULT_PASS
+              valueFrom: { secretKeyRef: { name: ias-secrets, key: RABBITMQ_PASSWORD } }
+            - { name: RABBITMQ_DEFAULT_VHOST, value: / }
+          ports:
+            - { containerPort: 5672, name: amqp }
+            - { containerPort: 15672, name: http }
+          volumeMounts:
+            - { name: rabbitdata, mountPath: /var/lib/rabbitmq }
+          readinessProbe:
+            exec: { command: ["rabbitmq-diagnostics", "-q", "ping"] }
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            exec: { command: ["rabbitmq-diagnostics", "-q", "ping"] }
+            initialDelaySeconds: 30
+            periodSeconds: 20
+          resources:
+            requests: { cpu: 200m, memory: 256Mi }
+            limits: { cpu: "1", memory: 1Gi }
+  volumeClaimTemplates:
+    - metadata: { name: rabbitdata }
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources: { requests: { storage: 2Gi } }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: keycloak
+  namespace: ias-pc
+spec:
+  selector: { app: keycloak }
+  ports: [{ name: http, port: 8080, targetPort: 8080 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: keycloak
+  namespace: ias-pc
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: keycloak } }
+  template:
+    metadata:
+      labels: { app: keycloak }
+    spec:
+      containers:
+        - name: keycloak
+          image: quay.io/keycloak/keycloak:26.0
+          args: ["start-dev", "--import-realm", "--http-port=8080", "--hostname-strict=false"]
+          env:
+            - name: KC_BOOTSTRAP_ADMIN_USERNAME
+              valueFrom: { secretKeyRef: { name: ias-secrets, key: KEYCLOAK_ADMIN_USERNAME } }
+            - name: KC_BOOTSTRAP_ADMIN_PASSWORD
+              valueFrom: { secretKeyRef: { name: ias-secrets, key: KEYCLOAK_ADMIN_PASSWORD } }
+            - { name: KC_HTTP_ENABLED, value: "true" }
+            - { name: KC_HOSTNAME_STRICT, value: "false" }
+          ports: [{ containerPort: 8080, name: http }]
+          volumeMounts:
+            - { name: realm-import, mountPath: /opt/keycloak/data/import, readOnly: true }
+          readinessProbe:
+            httpGet: { path: /realms/ias-pc, port: 8080 }
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket: { port: 8080 }
+            initialDelaySeconds: 40
+            periodSeconds: 20
+          resources:
+            requests: { cpu: 200m, memory: 512Mi }
+            limits: { cpu: "1", memory: 1Gi }
+      volumes:
+        - name: realm-import
+          configMap: { name: keycloak-realm }

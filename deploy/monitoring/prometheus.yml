@@ -1,0 +1,29 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: catalog
+    metrics_path: /metrics
+    static_configs: [{ targets: ["catalog:8000"] }]
+  - job_name: inventory
+    metrics_path: /metrics
+    static_configs: [{ targets: ["inventory:8000"] }]
+  - job_name: customers
+    metrics_path: /metrics
+    static_configs: [{ targets: ["customers:8000"] }]
+  - job_name: configurator
+    metrics_path: /metrics
+    static_configs: [{ targets: ["configurator:8000"] }]
+  - job_name: orders
+    metrics_path: /metrics
+    static_configs: [{ targets: ["orders:8000"] }]
+  - job_name: assembly
+    metrics_path: /metrics
+    static_configs: [{ targets: ["assembly:8000"] }]
+  - job_name: analytics
+    metrics_path: /metrics
+    static_configs: [{ targets: ["analytics:8000"] }]
+  - job_name: audit
+    metrics_path: /metrics
+    static_configs: [{ targets: ["audit:8000"] }]

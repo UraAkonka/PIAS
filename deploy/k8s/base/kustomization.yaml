@@ -1,0 +1,28 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: ias-pc
+resources:
+  - infra.yaml
+  - services.yaml
+  - gateway-frontend-monitoring.yaml
+commonLabels:
+  app.kubernetes.io/part-of: ias-pc
+images:
+  - name: ias-catalog
+    newTag: latest
+  - name: ias-inventory
+    newTag: latest
+  - name: ias-customers
+    newTag: latest
+  - name: ias-configurator
+    newTag: latest
+  - name: ias-orders
+    newTag: latest
+  - name: ias-assembly
+    newTag: latest
+  - name: ias-analytics
+    newTag: latest
+  - name: ias-audit
+    newTag: latest
+  - name: ias-frontend
+    newTag: latest
