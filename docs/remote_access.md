@@ -22,7 +22,7 @@ powershell -ExecutionPolicy Bypass -File C:\Users\lebzy\OneDrive\Desktop\ias-pc\
 
 ## Текущий адрес
 
-https://neck-whilst-annex-elimination.trycloudflare.com
+https://tray-vertex-professor-sri.trycloudflare.com
 
 ## Важно
 
